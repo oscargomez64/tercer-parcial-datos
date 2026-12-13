@@ -1,0 +1,12 @@
+services:
+  mongodb:
+    image: mongo:7.0.48-jammy
+    container_name: mongodb
+    environment:
+      - PUID=1000
+      - PGID=1000
+    volumes:
+      - ./db:/data/db
+    ports:
+      - 27017:27017
+    restart: unless-stopped
