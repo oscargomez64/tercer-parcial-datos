@@ -1,0 +1,29 @@
+{
+	"_id": "6b1e2a6aaebebb2485bd497b",
+	"paciente": {
+		"nombre": "Juan Pérez",
+		"edad" : 21,
+		"altura": 1.75,
+		"peso": 80.2
+	},
+	"medico": {
+		"nombre": "Armando Ríos",
+		"cedula": "12345678"
+	},
+	"fecha": "2026-11-20T11:30:05.000Z",
+	"sucursal": "Aguascalientes",
+	"medicamentos": [
+		{
+			"_id": "6b1e2a6aaebebb2485bd4979",
+			"nombre": "Paracetamol",
+			"cantidad": "500mg",
+			"dosis": "1 cada 8 horas"
+		},
+		{
+			"_id": "6b1e2a6aaebebb2485bd497a",
+			"nombre": "Butilhioscina",
+			"cantidad": "10mg",
+			"dosis": "1 cada 8 horas"
+		}
+	]
+}
