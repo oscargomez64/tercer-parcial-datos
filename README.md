@@ -35,9 +35,20 @@ Diseño, validación e indexado de la colección `recetas` de FarmaBajío. Archi
    ```
 3. En mongosh, ejecutar la búsqueda con `.explain("executionStats")`, crear el índice y repetir la búsqueda (comandos en `comandos.md`).
 
-## Sección 3
+## Sección 3: Replica set de tres nodos
 
-En proceso.
+Clúster `rs0` con tres nodos (`mongo1`, `mongo2`, `mongo3`) definido en [`docker-compose.yml`](docker-compose.yml). El healthcheck de `mongo1` inicializa el replica set con `mongo1` como nodo preferido (prioridad 2; los demás, 1). Comandos y salidas en [`Sección 3/comandos.md`](Sección%203/comandos.md).
+
+**Ejecución y resultados:**
+
+1. `docker compose up -d` y, tras 10 a 30 segundos, revisar el estado de los nodos:
+   ```bash
+   docker exec -it mongo1 mongosh --eval "rs.status().members.map(m => ({name: m.name, stateStr: m.stateStr}))"
+   ```
+   `mongo1` aparece como `PRIMARY` y los otros dos como `SECONDARY`.
+2. **Replicación:** las recetas insertadas en `mongo1` se pueden consultar desde `mongo2` y `mongo3`.
+3. **Caída del primario:** con `docker compose down mongo1`, en unos 10 segundos `mongo2` es elegido primario. Al volver a iniciar `mongo1`, este recupera el rol de primario por tener mayor prioridad.
+4. **Caída de dos nodos:** el nodo restante no tiene mayoría para elegir un primario y queda como secundario: se puede leer, pero no escribir.
 
 ## Sección 4
 

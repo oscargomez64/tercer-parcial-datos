@@ -1,12 +1,52 @@
 services:
-  mongodb:
+  mongo1:
     image: mongo:7.0.48-jammy
-    container_name: mongodb
-    environment:
-      - PUID=1000
-      - PGID=1000
-    volumes:
-      - ./db:/data/db
+    container_name: mongo1
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
     ports:
       - 27017:27017
+    healthcheck:
+      test: echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo1:27017',priority:2},{_id:1,host:'mongo2:27017',priority:1},{_id:2,host:'mongo3:27017',priority:1}]}) }" | mongosh --port 27017 --quiet
+      interval: 5s
+      timeout: 30s
+      start_period: 0s
+      start_interval: 1s
+      retries: 30
+    volumes:
+      - "mongo1_data:/data/db"
+    networks:
+      - mongo-cluster
     restart: unless-stopped
+  
+  mongo2:
+    image: mongo:7.0.48-jammy
+    container_name: mongo2
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
+    ports:
+      - 27018:27017
+    volumes:
+      - "mongo2_data:/data/db"
+    networks:
+      - mongo-cluster
+    restart: unless-stopped
+  
+  mongo3:
+    image: mongo:7.0.48-jammy
+    container_name: mongo3
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
+    ports:
+      - 27019:27017
+    volumes:
+      - "mongo3_data:/data/db"
+    networks:
+      - mongo-cluster
+    restart: unless-stopped
+
+volumes:
+  mongo1_data:
+  mongo2_data:
+  mongo3_data:
+
+networks:
+  mongo-cluster:
+    driver: bridge
