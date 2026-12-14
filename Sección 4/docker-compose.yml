@@ -1,0 +1,53 @@
+services:
+  configsvr:
+    image: mongo:7.0.48-jammy
+    container_name: mongo-configsvr
+    command: mongod --configsvr --replSet rs-config --port 27017 --bind_ip_all
+    volumes:
+      - "configsvr_data:/data/db"
+    networks:
+      - mongo-shard-net
+    restart: unless-stopped
+  
+  shard1:
+    image: mongo:7.0.48-jammy
+    container_name: mongo-shard1
+    command: mongod --shardsvr --replSet rs-shard1 --port 27017 --bind_ip_all
+    volumes:
+      - "shard1_data:/data/db"
+    networks:
+      - mongo-shard-net
+    restart: unless-stopped
+
+  shard2:
+    image: mongo:7.0.48-jammy
+    container_name: mongo-shard2
+    command: mongod --shardsvr --replSet rs-shard2 --port 27017 --bind_ip_all
+    volumes:
+      - "shard2_data:/data/db"
+    networks:
+      - mongo-shard-net
+    restart: unless-stopped
+  
+  mongos:
+    image: mongo:7.0.48-jammy
+    container_name: mongo-router
+    depends_on:
+      - configsvr
+      - shard1
+      - shard2
+    command: mongos --configdb rs-config/configsvr:27017 --port 27017 --bind_ip_all
+    ports:
+      - 27017:27017
+    networks:
+      - mongo-shard-net
+    restart: unless-stopped
+
+volumes:
+  configsvr_data:
+  shard1_data:
+  shard2_data:
+
+networks:
+  mongo-shard-net:
+    driver: bridge
